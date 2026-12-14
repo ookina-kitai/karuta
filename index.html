@@ -69,6 +69,23 @@ body::before{content:"";position:fixed;right:-30px;top:6vh;width:230px;height:12
 .balik .kartu{font-size:clamp(20px,3.4vh,28px)}
 #awal .aksi.dua{background:var(--biru);margin-top:-4px}
 #jelas ul{margin:8px 0 0 18px;line-height:1.8;font-size:14px}
+#awal{justify-content:safe center;overflow:auto;gap:10px}
+#awal .maskot{width:min(34vw,20vh)}
+#awal::after{content:none}
+.mode{display:flex;gap:8px}
+.mode button,#peta button{border:3px solid var(--biru);border-radius:14px;background:#fff;color:var(--biru);font-weight:800;padding:9px 10px;font-size:13px}
+.mode button.aktif{background:var(--biru);color:#fff}
+#peta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,340px)}
+#peta button{min-height:58px;border-color:var(--merah);white-space:pre-line}
+#peta button:disabled{opacity:.45;border-color:#8a8f9c;cursor:default}
+#jelas .daftar{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+.daftar div{background:#fff;border-radius:10px;padding:6px 8px;font-weight:500}
+.daftar b{display:block;font-size:17px}
+#kata{font-size:min(8.4vw,6.4vh,52px)}
+.utama{padding-left:54px;padding-right:54px}
+#kata.arti{font-size:min(6vw,4vh,32px)}
+#peta button{padding:4px 0}
+#uji{position:sticky;bottom:0}
 </style>
 </head>
 <body>
@@ -86,7 +103,7 @@ body::before{content:"";position:fixed;right:-30px;top:6vh;width:230px;height:12
 <div id="tori"></div>
 </div>
 </main>
-<section id="awal"><div class="maskot"></div><h1>おおきな<span>きたい</span></h1><p>JFTに向けて、毎日ことば！</p><p>Tebak arti kotoba. Hati-hati, pilihannya mirip!</p><button class="aksi" id="main">Jepang → Indonesia</button><button class="aksi dua" id="main2">Indonesia → Jepang</button></section>
+<section id="awal"><div class="maskot"></div><h1>おおきな<span>きたい</span></h1><p>JFTに向けて、毎日ことば！</p><p>Tebak arti kotoba. Hati-hati, pilihannya mirip!</p><p style="font-size:12px;font-weight:500">Jawab benar minimal 10 dari 12 (80%) untuk membuka stage berikutnya.</p><div class="mode"><button id="main">Jepang → Indonesia</button><button id="main2">Indonesia → Jepang</button></div><div id="peta"></div></section>
 <aside id="jelas" aria-live="polite"></aside>
 <script>
 // Tiap kelompok = 4 kata yang mudah tertukar. Format: kana|romaji|arti
@@ -99,7 +116,8 @@ const G=[
 ["Pasangan lawan kata: たかい–ひくい, ちかい–とおい.","たかい|takai|tinggi / mahal","ひくい|hikui|rendah","ちかい|chikai|dekat","とおい|tooi|jauh"],
 ["Semuanya urusan kirim-mengirim dan karcis.","きって|kitte|perangko","きっぷ|kippu|tiket","はがき|hagaki|kartu pos","ふうとう|fuutou|amplop"],
 ["Bunyinya berdekatan, hafalkan bersama bendanya.","すわります|suwarimasu|duduk","すいます|suimasu|mengisap (rokok)","すみます|sumimasu|tinggal (menetap)","やすみます|yasumimasu|beristirahat"]];
-const W=G.flatMap((g,i)=>g.slice(1).map(s=>{const[k,r,a]=s.split("|");return{k,r,a,g:i}}));
+G.push(...[["Urutan hari: kemarin, hari ini, besok, lusa.","きのう|kinou|kemarin|昨日","きょう|kyou|hari ini|今日","あした|ashita|besok|明日","あさって|asatte|lusa|明後日"],["まい berarti setiap.","けさ|kesa|tadi pagi|今朝","こんばん|konban|malam ini|今晩","まいあさ|maiasa|setiap pagi|毎朝","まいばん|maiban|setiap malam|毎晩"],["かん (館) berarti gedung.","りょうじかん|ryoujikan|konsulat|領事館","としょかん|toshokan|perpustakaan|図書館","びじゅつかん|bijutsukan|museum seni|美術館","たいしかん|taishikan|kedutaan besar|大使館"],["Saudara sendiri, dibedakan usia dan jenis kelamin.","あに|ani|kakak laki-laki|兄","あね|ane|kakak perempuan|姉","おとうと|otouto|adik laki-laki|弟","いもうと|imouto|adik perempuan|妹"],["Perhatikan み dan び.","のみます|nomimasu|minum|飲みます","よみます|yomimasu|membaca|読みます","よびます|yobimasu|memanggil|呼びます","あそびます|asobimasu|bermain|遊びます"],["Sama-sama berakhiran ちます.","まちます|machimasu|menunggu|待ちます","もちます|mochimasu|membawa / memegang|持ちます","たちます|tachimasu|berdiri|立ちます","かちます|kachimasu|menang|勝ちます"],["Dua pasang lawan kata.","あけます|akemasu|membuka|開けます","しめます|shimemasu|menutup|閉めます","つけます|tsukemasu|menyalakan|つけます","けします|keshimasu|mematikan|消します"],["さむい untuk udara, つめたい untuk benda.","あつい|atsui|panas (cuaca)|暑い","さむい|samui|dingin (cuaca)|寒い","つめたい|tsumetai|dingin (benda)|冷たい","あたたかい|atatakai|hangat|暖かい"],["Hafalkan berpasangan.","あたらしい|atarashii|baru|新しい","ふるい|furui|lama / usang|古い","ひろい|hiroi|luas|広い","せまい|semai|sempit|狭い"],["Semua berakhiran しい.","いそがしい|isogashii|sibuk|忙しい","たのしい|tanoshii|menyenangkan|楽しい","やさしい|yasashii|mudah|易しい","むずかしい|muzukashii|sulit|難しい"],["Kata posisi.","うえ|ue|atas|上","した|shita|bawah|下","まえ|mae|depan|前","うしろ|ushiro|belakang|後ろ"],["Kata arah.","みぎ|migi|kanan|右","ひだり|hidari|kiri|左","なか|naka|dalam|中","そと|soto|luar|外"],["Kelompok bahan makanan.","にく|niku|daging|肉","さかな|sakana|ikan|魚","やさい|yasai|sayur|野菜","くだもの|kudamono|buah|果物"],["Bahan di dapur.","しお|shio|garam|塩","さとう|satou|gula|砂糖","しょうゆ|shouyu|kecap asin|醤油","みず|mizu|air|水"],["Bacaan tanggal yang sering tertukar.","ついたち|tsuitachi|tanggal 1|一日","ふつか|futsuka|tanggal 2|二日","よっか|yokka|tanggal 4|四日","ようか|youka|tanggal 8|八日"],["Semua berawalan い.","いす|isu|kursi|椅子","いぬ|inu|anjing|犬","いえ|ie|rumah|家","いけ|ike|kolam|池"]]);
+const W=G.flatMap((g,i)=>g.slice(1).map(s=>{const[k,r,a,j]=s.split("|");return{k,r,a,j,g:i}}));
 "美容院 病院 病気 郵便局 起きます 送ります 教えます 覚えます 借ります 貸します 買います 帰ります 聞きます 書きます 行きます 来ます 叔母さん お祖母さん 叔父さん お祖父さん 高い 低い 近い 遠い 切手 切符 葉書 封筒 座ります 吸います 住みます 休みます".split(" ").forEach((x,i)=>W[i].j=x);
 const $=id=>document.getElementById(id), Y=window.ytgame, YT=!!(Y&&Y.IN_PLAYABLES_ENV);
 let balik=false, S={m:{}}, ronde=[], n=0, hasil=[], beruntun=0, suara=true, ac, bisaSimpan=false;
@@ -128,14 +146,27 @@ function tampil(buka){
   $("kanji").textContent=tutup?"？":q.j;$("romaji").textContent=tutup?"？":q.r;
   $("dengar").hidden=tutup||!window.speechSynthesis;
 }
+const STAGE=W.length/12;let stage=0;
 function mulai(){
-  // kata yang belum dikuasai didahulukan
-  ronde=acak(acak(W).sort((a,b)=>(S.m[a.k]||0)-(S.m[b.k]||0)).slice(0,10));n=0;hasil=[];beruntun=0;soal();
+  ronde=acak(W.filter(w=>Math.floor(w.g/3)===stage));n=0;hasil=[];beruntun=0;soal();
+}
+function lembar(html){const j=$("jelas");j.innerHTML=html;j.className="buka";j.scrollTop=0}
+function pelajari(i){
+  stage=i;$("awal").hidden=true;mulai();
+  lembar(`<h2>Stage ${i+1}: hafalkan dulu</h2><div class="daftar">${W.filter(w=>Math.floor(w.g/3)===i).map(w=>`<div><b lang="ja">${w.k}</b>${w.r}<br>${w.a}</div>`).join("")}</div><button class="aksi" id="uji">Sudah hafal, mulai ujian</button>`);
+  $("uji").onclick=soal;
+}
+function peta(){
+  $("jelas").className="";$("awal").hidden=false;
+  const buka=S.t||0,p=$("peta");p.innerHTML="";
+  for(let i=0;i<STAGE;i++){
+    const b=document.createElement("button");b.textContent=`Stage ${i+1}\n${i<buka?"⭐":i>buka?"🔒":"▶"}`;b.disabled=i>buka;b.onclick=()=>pelajari(i);p.append(b);
+  }
 }
 function soal(){
   const q=ronde[n];$("jelas").className="";
   $("jejak").innerHTML=ronde.map((_,i)=>`<i class="${hasil[i]===true?"b":hasil[i]===false?"s":""}"></i>`).join("");
-  $("info").textContent=`Dikuasai ${kuasai()}/${W.length}\nBeruntun ${beruntun}`;$("gelembung").textContent="どれかな？";
+  $("info").textContent=`Sudah hafal\n${kuasai()} dari ${W.length}\nBeruntun: ${beruntun}`;$("gelembung").textContent="どれかな？";
   tampil(false);
   $("tori").innerHTML="";
   acak(W.filter(w=>w.g===q.g)).forEach((w,i)=>{
@@ -146,26 +177,27 @@ function jawab(btn){
   const q=ronde[n],ok=btn.w===q,semua=[...$("tori").children];
   semua.forEach(b=>{b.disabled=true;if(b.w===q)b.classList.add("benar")});
   if(!ok)btn.classList.add("salah");
-  hasil[n]=ok;beruntun=ok?beruntun+1:0;S.m[q.k]=ok?(S.m[q.k]||0)+1:0;bunyi(ok);simpan();tampil(true);$("info").textContent=`Dikuasai ${kuasai()}/${W.length}\nBeruntun ${beruntun}`;$("gelembung").textContent=ok?"やった！":"おしい！";
+  hasil[n]=ok;beruntun=ok?beruntun+1:0;S.m[q.k]=ok?Math.max(S.m[q.k]||0,0)+1:-1;bunyi(ok);simpan();tampil(true);$("info").textContent=`Sudah hafal\n${kuasai()} dari ${W.length}\nBeruntun: ${beruntun}`;$("gelembung").textContent=ok?"やった！":"おしい！";
   const lain=ok?acak(semua.map(b=>b.w).filter(w=>w!==q))[0]:btn.w;
   setTimeout(()=>{
     const k=(w,l)=>`<div><small>${l}</small><b lang="ja">${w.k}</b>${w.r}<br><strong>${w.a}</strong></div>`;
     $("jelas").innerHTML=`<h2>${ok?(beruntun>2?`Benar, ${beruntun} kali beruntun!`:"Benar!"):"Belum tepat"}</h2>
     <p>${ok?`${q.k} artinya ${q.a}. Jangan tertukar dengan kembarannya:`:balik?`${btn.w.k} yang kamu pilih artinya “${btn.w.a}”.`:`Arti yang kamu pilih, “${btn.w.a}”, adalah milik ${btn.w.k}.`}</p>
     <div class="kembar">${k(q,"Kata soal")}${k(lain,ok?"Kembarannya":"Pilihanmu")}</div>
-    <p>${G[q.g][0]}</p><button class="aksi">${n<9?"Kartu berikutnya":"Lihat hasil"}</button>`;
+    <p>${G[q.g][0]}</p><button class="aksi">${n<ronde.length-1?"Kartu berikutnya":"Lihat hasil"}</button>`;
     $("jelas").className="buka";const a=$("jelas").querySelector(".aksi");a.onclick=lanjut;a.focus({preventScroll:true});
   },650);
 }
 function lanjut(){
-  if(++n<10)return soal();
-  const skor=hasil.filter(Boolean).length;
+  if(++n<ronde.length)return soal();
+  const skor=hasil.filter(Boolean).length,target=Math.ceil(ronde.length*.8),lulus=skor>=target,ada=stage+1<STAGE;
+  if(lulus){S.t=Math.max(S.t||0,stage+1);simpan()}
   if(YT)Y.engagement.sendScore({value:kuasai()}).catch(()=>{});
-  $("jelas").innerHTML=`<h2>Kamu merebut ${skor} dari 10 kartu</h2><p>Kata dikuasai (benar 2 kali berturut-turut): ${kuasai()} dari ${W.length}. Kata yang salah akan diprioritaskan.</p>${skor<10?"<ul>"+ronde.filter((_,i)=>!hasil[i]).map(w=>`<li><b lang="ja">${w.k}</b> (${w.r}): ${w.a}</li>`).join("")+"</ul>":""}<button class="aksi">Main lagi</button><button class="aksi" id="ganti">Ganti mode</button>`;
-  $("ganti").onclick=()=>{$("jelas").className="";$("awal").hidden=false};
-  $("jelas").querySelector(".aksi").onclick=mulai;
+  const salah=ronde.filter((_,i)=>!hasil[i]).map(w=>`<li><b lang="ja">${w.k}</b> (${w.r}): ${w.a}</li>`).join("");
+  lembar(`<h2>${lulus?(ada?`Lulus stage ${stage+1}!`:"Semua stage selesai!"):"Belum lulus"}</h2><p>Benar ${skor} dari ${ronde.length} (${Math.round(skor/ronde.length*100)}%). Syarat lulus ${target} benar.</p>${salah?`<ul>${salah}</ul>`:""}<button class="aksi" id="terus">${lulus&&ada?`Lanjut ke stage ${stage+2}`:"Ulangi stage ini"}</button><button class="aksi" id="ganti">Pilih stage</button>`);
+  $("terus").onclick=()=>pelajari(lulus&&ada?stage+1:stage);$("ganti").onclick=peta;
 }
-addEventListener("keydown",e=>{if(!$("awal").hidden)return;const b=$("tori").children[e.key-1];if(b&&!b.disabled)b.click()});
+addEventListener("keydown",e=>{if(!$("awal").hidden||$("jelas").className)return;const b=$("tori").children[e.key-1];if(b&&!b.disabled)b.click()});
 if(YT){
   suara=Y.system.isAudioEnabled();
   Y.system.onAudioEnabledChange(v=>{suara=v;if(!v&&window.speechSynthesis)speechSynthesis.cancel()});
@@ -174,7 +206,7 @@ if(YT){
 }
 (async()=>{
   if(YT)Y.game.firstFrameReady();
-  await muat();mulai();const pilih=v=>{balik=v;document.body.classList.toggle("balik",v);$("awal").hidden=true;mulai()};$("main").onclick=()=>pilih(false);$("main2").onclick=()=>pilih(true);$("dengar").onclick=ucap;
+  await muat();mulai();const pilih=v=>{balik=v;document.body.classList.toggle("balik",v);$("main").className=v?"":"aktif";$("main2").className=v?"aktif":""};$("main").onclick=()=>pilih(false);$("main2").onclick=()=>pilih(true);pilih(false);peta();$("dengar").onclick=ucap;
   if(YT)Y.game.gameReady();
 })();
 </script>
