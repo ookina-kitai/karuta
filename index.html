@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Karuta Kotoba</title>
+<meta name="claude:search" content="Game tebak arti kosakata Jepang bergaya kartu karuta. Pemain memilih arti dari empat kartu yang katanya mirip-mirip, lalu membaca penjelasan perbedaannya. Latar kain indigo bermotif ombak.">
+<script src="https://www.youtube.com/game_api/v1"></script>
+<style>
+:root{--ai:#1b2f5e;--ai2:#24407a;--kertas:#fbf7ea;--sumi:#1f2430;--matsu:#2e7156;--shu:#d9412b;--kin:#f2b83b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Hiragino Maru Gothic ProN",ui-rounded,system-ui,sans-serif;color:var(--kertas);
+background:radial-gradient(circle at 50% 100%,transparent 9px,#ffffff12 10px 11px,transparent 12px 17px,#ffffff12 18px 19px,transparent 20px) 0 0/44px 22px,var(--ai)}
+.jp{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--kin);outline-offset:3px}
+main{height:100%;max-width:900px;margin:auto;display:flex;flex-direction:column;gap:12px;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#jejak{display:flex;gap:4px}
+#jejak i{width:14px;height:20px;border-radius:3px;border:2px solid #ffffff55}
+#jejak i.b{background:var(--kin);border-color:var(--kin)}
+#jejak i.s{background:var(--shu);border-color:var(--shu)}
+.meja{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:16px}
+#yomi{position:relative;flex:1;min-height:0;width:min(62%,220px);background:var(--kertas);color:var(--sumi);border:10px solid var(--matsu);border-radius:14px;box-shadow:0 10px 0 #0b163499;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:8px;animation:bagi .35s ease-out}
+#kata{writing-mode:vertical-rl;font-size:clamp(30px,6.5vh,56px);font-weight:700;line-height:1.1;white-space:nowrap}
+#romaji{position:absolute;bottom:6px;font-size:13px;opacity:.65}
+#huruf{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:var(--shu);color:#fff;display:grid;place-items:center;font-size:21px}
+#tori{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kartu{position:relative;min-height:clamp(70px,13vh,116px);background:var(--kertas);color:var(--sumi);border:6px solid var(--matsu);border-radius:10px;font-size:clamp(15px,2.6vh,20px);font-weight:700;padding:8px;box-shadow:0 6px 0 #0b163499;transform:rotate(var(--r));transition:transform .15s,opacity .25s}
+.kartu:not(:disabled):hover{transform:rotate(0) translateY(-4px)}
+.kartu:disabled{cursor:default;color:var(--sumi);opacity:.45}
+.kartu.benar,.kartu.salah{opacity:1;transform:rotate(0) scale(1.04)}
+.kartu.salah{border-color:var(--shu);animation:goyang .3s}
+.kartu.benar::after,.kartu.salah::after{content:"正";position:absolute;right:-8px;top:-14px;width:44px;height:44px;border-radius:50%;background:var(--shu);color:#fff;display:grid;place-items:center;font-size:24px;animation:cap .25s ease-out}
+.kartu.salah::after{content:"違";background:var(--sumi)}
+#jelas{position:fixed;left:0;right:0;bottom:0;max-width:620px;margin:auto;max-height:72%;overflow:auto;background:var(--kertas);color:var(--sumi);border-radius:22px 22px 0 0;border-top:8px solid var(--kin);padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(110%);visibility:hidden;transition:.3s}
+#jelas.buka{transform:none;visibility:visible}
+#jelas h2{font-size:20px;margin-bottom:8px}
+.kembar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.kembar div{border:2px solid var(--matsu);border-radius:10px;padding:8px;text-align:center}
+.kembar div+div{border-color:#8a8f9c}
+.kembar b{display:block;font-size:24px}
+#jelas p{line-height:1.6;font-size:14px}
+.aksi{display:block;width:100%;margin-top:12px;padding:14px;border-radius:12px;background:var(--ai2);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 0 #0b1634}
+@media(orientation:landscape){.meja{flex-direction:row;justify-content:center}#yomi{flex:0 0 min(30%,230px);align-self:stretch}#tori{flex:1}#kata{font-size:clamp(24px,8vh,52px)}}
+@keyframes bagi{from{transform:translateY(-24px) rotate(-5deg);opacity:0}}
+@keyframes goyang{25%{translate:-8px 0}75%{translate:8px 0}}
+@keyframes cap{from{scale:2.4;opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div id="jejak" aria-label="Kemajuan ronde"></div><span id="info"></span></header>
+<div class="meja">
+<section id="yomi" class="jp"><span id="huruf" aria-hidden="true"></span><div id="kata" lang="ja"></div><span id="romaji"></span></section>
+<div id="tori"></div>
+</div>
+</main>
+<aside id="jelas" aria-live="polite"></aside>
+<script>
+// Tiap kelompok = 4 kata yang mudah tertukar. Format: kana|romaji|arti
+const G=[
+["Bedakan よ besar (bi-yo) dengan ょ kecil (byo).","びよういん|biyouin|salon kecantikan","びょういん|byouin|rumah sakit","びょうき|byouki|penyakit","ゆうびんきょく|yuubinkyoku|kantor pos"],
+["Semua berawalan お. Perhatikan bunyi kedua.","おきます|okimasu|bangun tidur","おくります|okurimasu|mengirim","おしえます|oshiemasu|mengajar","おぼえます|oboemasu|menghafal"],
+["かります menerima pinjaman, かします memberi pinjaman.","かります|karimasu|meminjam","かします|kashimasu|meminjamkan","かいます|kaimasu|membeli","かえります|kaerimasu|pulang"],
+["Beda satu bunyi di depan mengubah arti.","ききます|kikimasu|mendengar","かきます|kakimasu|menulis","いきます|ikimasu|pergi","きます|kimasu|datang"],
+["Vokal panjang menandakan generasi kakek-nenek.","おばさん|obasan|bibi","おばあさん|obaasan|nenek","おじさん|ojisan|paman","おじいさん|ojiisan|kakek"],
+["Pasangan lawan kata: たかい–ひくい, ちかい–とおい.","たかい|takai|tinggi / mahal","ひくい|hikui|rendah","ちかい|chikai|dekat","とおい|tooi|jauh"],
+["Semuanya urusan kirim-mengirim dan karcis.","きって|kitte|perangko","きっぷ|kippu|tiket","はがき|hagaki|kartu pos","ふうとう|fuutou|amplop"],
+["Bunyinya berdekatan, hafalkan bersama bendanya.","すわります|suwarimasu|duduk","すいます|suimasu|mengisap (rokok)","すみます|sumimasu|tinggal (menetap)","やすみます|yasumimasu|beristirahat"]];
+const W=G.flatMap((g,i)=>g.slice(1).map(s=>{const[k,r,a]=s.split("|");return{k,r,a,g:i}}));
+const $=id=>document.getElementById(id), Y=window.ytgame, YT=!!(Y&&Y.IN_PLAYABLES_ENV);
+let S={m:{}}, ronde=[], n=0, hasil=[], beruntun=0, suara=true, ac, bisaSimpan=false;
+const acak=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const kuasai=()=>Object.values(S.m).filter(v=>v>=2).length;
+async function muat(){
+  try{const d=YT?await Y.game.loadData():localStorage.getItem("karuta");if(d)S=JSON.parse(d);bisaSimpan=true}catch(e){}
+}
+function simpan(){
+  if(!bisaSimpan)return;const d=JSON.stringify(S);
+  try{YT?Y.game.saveData(d).catch(()=>{}):localStorage.setItem("karuta",d)}catch(e){}
+}
+function bunyi(ok){
+  if(!suara)return;
+  try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+  o.type="triangle";o.frequency.setValueAtTime(ok?660:180,t);if(ok)o.frequency.setValueAtTime(990,t+.09);
+  v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(v).connect(ac.destination);o.start();o.stop(t+.3)}catch(e){}
+}
+function mulai(){
+  // kata yang belum dikuasai didahulukan
+  ronde=acak(acak(W).sort((a,b)=>(S.m[a.k]||0)-(S.m[b.k]||0)).slice(0,10));n=0;hasil=[];beruntun=0;soal();
+}
+function soal(){
+  const q=ronde[n];$("jelas").className="";
+  $("jejak").innerHTML=ronde.map((_,i)=>`<i class="${hasil[i]===true?"b":hasil[i]===false?"s":""}"></i>`).join("");
+  $("info").textContent=`Dikuasai ${kuasai()}/${W.length}`;
+  $("kata").textContent=q.k;$("romaji").textContent=q.r;$("huruf").textContent=q.k[0];
+  const y=$("yomi");y.style.animation="none";y.offsetWidth;y.style.animation="";
+  $("tori").innerHTML="";
+  acak(W.filter(w=>w.g===q.g)).forEach((w,i)=>{
+    const b=document.createElement("button");b.className="kartu";b.textContent=w.a;b.w=w;
+    b.style.setProperty("--r",[-2,1.5,1,-1.5][i]+"deg");b.onclick=()=>jawab(b);$("tori").append(b);
+  });
+}
+function jawab(btn){
+  const q=ronde[n],ok=btn.w===q,semua=[...$("tori").children];
+  semua.forEach(b=>{b.disabled=true;if(b.w===q)b.classList.add("benar")});
+  if(!ok)btn.classList.add("salah");
+  hasil[n]=ok;beruntun=ok?beruntun+1:0;S.m[q.k]=ok?(S.m[q.k]||0)+1:0;bunyi(ok);simpan();
+  const lain=ok?acak(semua.map(b=>b.w).filter(w=>w!==q))[0]:btn.w;
+  setTimeout(()=>{
+    const k=(w,l)=>`<div><small>${l}</small><b class="jp" lang="ja">${w.k}</b>${w.r}<br><strong>${w.a}</strong></div>`;
+    $("jelas").innerHTML=`<h2>${ok?(beruntun>2?`Benar, ${beruntun} kali beruntun!`:"Benar!"):"Belum tepat"}</h2>
+    <p>${ok?`${q.k} artinya ${q.a}. Jangan tertukar dengan kembarannya:`:`Arti yang kamu pilih, “${btn.w.a}”, adalah milik ${btn.w.k}.`}</p>
+    <div class="kembar">${k(q,"Kata soal")}${k(lain,ok?"Kembarannya":"Pilihanmu")}</div>
+    <p>${G[q.g][0]}</p><button class="aksi">${n<9?"Kartu berikutnya":"Lihat hasil"}</button>`;
+    $("jelas").className="buka";const a=$("jelas").querySelector(".aksi");a.onclick=lanjut;a.focus({preventScroll:true});
+  },650);
+}
+function lanjut(){
+  if(++n<10)return soal();
+  const skor=hasil.filter(Boolean).length;
+  if(YT)Y.engagement.sendScore({value:kuasai()}).catch(()=>{});
+  $("jelas").innerHTML=`<h2>Kamu merebut ${skor} dari 10 kartu</h2><p>Kata dikuasai (benar 2 kali berturut-turut): ${kuasai()} dari ${W.length}. Kata yang salah akan diprioritaskan.</p><button class="aksi">Main lagi</button>`;
+  $("jelas").querySelector(".aksi").onclick=mulai;
+}
+addEventListener("keydown",e=>{const b=$("tori").children[e.key-1];if(b&&!b.disabled)b.click()});
+if(YT){
+  suara=Y.system.isAudioEnabled();
+  Y.system.onAudioEnabledChange(v=>suara=v);
+  Y.system.onPause(()=>{simpan();ac&&ac.suspend()});
+  Y.system.onResume(()=>ac&&ac.resume());
+}
+(async()=>{
+  if(YT)Y.game.firstFrameReady();
+  $("info").textContent="Memuat kartu…";
+  await muat();mulai();
+  if(YT)Y.game.gameReady();
+})();
+</script>
+</body>
+</html>
