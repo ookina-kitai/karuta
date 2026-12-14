@@ -76,9 +76,9 @@ body::before{content:"";position:fixed;right:-30px;top:6vh;width:230px;height:12
 .mode button,#peta button{border:3px solid var(--biru);border-radius:14px;background:#fff;color:var(--biru);font-weight:800;padding:9px 10px;font-size:13px}
 .mode button.aktif{background:var(--biru);color:#fff}
 #peta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,340px)}
-#peta button{min-height:58px;border-color:var(--merah);white-space:pre-line}
+#peta button{min-height:64px;font-size:12px;border-color:var(--merah);white-space:pre-line}
 #peta button:disabled{opacity:.45;border-color:#8a8f9c;cursor:default}
-#jelas .daftar{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+#jelas .daftar+.aksi{position:sticky;bottom:0;box-shadow:0 -8px 10px #fff8}#jelas .daftar{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
 .daftar div{background:#fff;border-radius:10px;padding:6px 8px;font-weight:500}
 .daftar b{display:block;font-size:17px}
 #kata{font-size:min(8.4vw,6.4vh,52px)}
@@ -103,28 +103,29 @@ body::before{content:"";position:fixed;right:-30px;top:6vh;width:230px;height:12
 <div id="tori"></div>
 </div>
 </main>
-<section id="awal"><div class="maskot"></div><h1>おおきな<span>きたい</span></h1><p>JFTに向けて、毎日ことば！</p><p>Tebak arti kotoba. Hati-hati, pilihannya mirip!</p><p style="font-size:12px;font-weight:500">Jawab benar minimal 10 dari 12 (80%) untuk membuka stage berikutnya.</p><div class="mode"><button id="main">Jepang → Indonesia</button><button id="main2">Indonesia → Jepang</button></div><div id="peta"></div></section>
+<section id="awal"><div class="maskot"></div><h1>おおきな<span>きたい</span></h1><p>JFTに向けて、毎日ことば！</p><p>Tebak arti kotoba. Hati-hati, pilihannya mirip!</p><p style="font-size:12px;font-weight:500">Jawab benar minimal 20 dari 25 (80%) untuk membuka stage berikutnya.</p><div class="mode"><button id="main">Jepang → Indonesia</button><button id="main2">Indonesia → Jepang</button></div><div id="peta"></div><button class="aksi" id="lemah" hidden style="max-width:340px"></button></section>
 <aside id="jelas" aria-live="polite"></aside>
 <script>
 // Tiap kelompok = 4 kata yang mudah tertukar. Format: kana|romaji|arti
 const G=[
-["Bedakan よ besar (bi-yo) dengan ょ kecil (byo).","びよういん|biyouin|salon kecantikan","びょういん|byouin|rumah sakit","びょうき|byouki|penyakit","ゆうびんきょく|yuubinkyoku|kantor pos"],
-["Semua berawalan お. Perhatikan bunyi kedua.","おきます|okimasu|bangun tidur","おくります|okurimasu|mengirim","おしえます|oshiemasu|mengajar","おぼえます|oboemasu|menghafal"],
-["かります menerima pinjaman, かします memberi pinjaman.","かります|karimasu|meminjam","かします|kashimasu|meminjamkan","かいます|kaimasu|membeli","かえります|kaerimasu|pulang"],
-["Beda satu bunyi di depan mengubah arti.","ききます|kikimasu|mendengar","かきます|kakimasu|menulis","いきます|ikimasu|pergi","きます|kimasu|datang"],
-["Vokal panjang menandakan generasi kakek-nenek.","おばさん|obasan|bibi","おばあさん|obaasan|nenek","おじさん|ojisan|paman","おじいさん|ojiisan|kakek"],
-["Pasangan lawan kata: たかい–ひくい, ちかい–とおい.","たかい|takai|tinggi / mahal","ひくい|hikui|rendah","ちかい|chikai|dekat","とおい|tooi|jauh"],
-["Semuanya urusan kirim-mengirim dan karcis.","きって|kitte|perangko","きっぷ|kippu|tiket","はがき|hagaki|kartu pos","ふうとう|fuutou|amplop"],
-["Bunyinya berdekatan, hafalkan bersama bendanya.","すわります|suwarimasu|duduk","すいます|suimasu|mengisap (rokok)","すみます|sumimasu|tinggal (menetap)","やすみます|yasumimasu|beristirahat"]];
+["Bedakan よ besar (bi-yo) dengan ょ kecil (byo).","びよういん|biyouin|salon kecantikan|美容院","びょういん|byouin|rumah sakit|病院","びょうき|byouki|penyakit|病気","ゆうびんきょく|yuubinkyoku|kantor pos|郵便局"],
+["Semua berawalan お. Perhatikan bunyi kedua.","おきます|okimasu|bangun tidur|起きます","おくります|okurimasu|mengirim|送ります","おしえます|oshiemasu|mengajar|教えます","おぼえます|oboemasu|menghafal|覚えます"],
+["かります menerima pinjaman, かします memberi pinjaman.","かります|karimasu|meminjam|借ります","かします|kashimasu|meminjamkan|貸します","かいます|kaimasu|membeli|買います","かえります|kaerimasu|pulang|帰ります"],
+["Beda satu bunyi di depan mengubah arti.","ききます|kikimasu|mendengar|聞きます","かきます|kakimasu|menulis|書きます","いきます|ikimasu|pergi|行きます","きます|kimasu|datang|来ます"],
+["Vokal panjang menandakan generasi kakek-nenek.","おばさん|obasan|bibi|叔母さん","おばあさん|obaasan|nenek|お祖母さん","おじさん|ojisan|paman|叔父さん","おじいさん|ojiisan|kakek|お祖父さん"],
+["Pasangan lawan kata: たかい–ひくい, ちかい–とおい.","たかい|takai|tinggi / mahal|高い","ひくい|hikui|rendah|低い","ちかい|chikai|dekat|近い","とおい|tooi|jauh|遠い"],
+["Semuanya urusan kirim-mengirim dan karcis.","きって|kitte|perangko|切手","きっぷ|kippu|tiket|切符","はがき|hagaki|kartu pos|葉書","ふうとう|fuutou|amplop|封筒"],
+["Bunyinya berdekatan, hafalkan bersama bendanya.","すわります|suwarimasu|duduk|座ります","すいます|suimasu|mengisap (rokok)|吸います","すみます|sumimasu|tinggal (menetap)|住みます","やすみます|yasumimasu|beristirahat|休みます"]];
 G.push(...[["Urutan hari: kemarin, hari ini, besok, lusa.","きのう|kinou|kemarin|昨日","きょう|kyou|hari ini|今日","あした|ashita|besok|明日","あさって|asatte|lusa|明後日"],["まい berarti setiap.","けさ|kesa|tadi pagi|今朝","こんばん|konban|malam ini|今晩","まいあさ|maiasa|setiap pagi|毎朝","まいばん|maiban|setiap malam|毎晩"],["かん (館) berarti gedung.","りょうじかん|ryoujikan|konsulat|領事館","としょかん|toshokan|perpustakaan|図書館","びじゅつかん|bijutsukan|museum seni|美術館","たいしかん|taishikan|kedutaan besar|大使館"],["Saudara sendiri, dibedakan usia dan jenis kelamin.","あに|ani|kakak laki-laki|兄","あね|ane|kakak perempuan|姉","おとうと|otouto|adik laki-laki|弟","いもうと|imouto|adik perempuan|妹"],["Perhatikan み dan び.","のみます|nomimasu|minum|飲みます","よみます|yomimasu|membaca|読みます","よびます|yobimasu|memanggil|呼びます","あそびます|asobimasu|bermain|遊びます"],["Sama-sama berakhiran ちます.","まちます|machimasu|menunggu|待ちます","もちます|mochimasu|membawa / memegang|持ちます","たちます|tachimasu|berdiri|立ちます","かちます|kachimasu|menang|勝ちます"],["Dua pasang lawan kata.","あけます|akemasu|membuka|開けます","しめます|shimemasu|menutup|閉めます","つけます|tsukemasu|menyalakan|つけます","けします|keshimasu|mematikan|消します"],["さむい untuk udara, つめたい untuk benda.","あつい|atsui|panas (cuaca)|暑い","さむい|samui|dingin (cuaca)|寒い","つめたい|tsumetai|dingin (benda)|冷たい","あたたかい|atatakai|hangat|暖かい"],["Hafalkan berpasangan.","あたらしい|atarashii|baru|新しい","ふるい|furui|lama / usang|古い","ひろい|hiroi|luas|広い","せまい|semai|sempit|狭い"],["Semua berakhiran しい.","いそがしい|isogashii|sibuk|忙しい","たのしい|tanoshii|menyenangkan|楽しい","やさしい|yasashii|mudah|易しい","むずかしい|muzukashii|sulit|難しい"],["Kata posisi.","うえ|ue|atas|上","した|shita|bawah|下","まえ|mae|depan|前","うしろ|ushiro|belakang|後ろ"],["Kata arah.","みぎ|migi|kanan|右","ひだり|hidari|kiri|左","なか|naka|dalam|中","そと|soto|luar|外"],["Kelompok bahan makanan.","にく|niku|daging|肉","さかな|sakana|ikan|魚","やさい|yasai|sayur|野菜","くだもの|kudamono|buah|果物"],["Bahan di dapur.","しお|shio|garam|塩","さとう|satou|gula|砂糖","しょうゆ|shouyu|kecap asin|醤油","みず|mizu|air|水"],["Bacaan tanggal yang sering tertukar.","ついたち|tsuitachi|tanggal 1|一日","ふつか|futsuka|tanggal 2|二日","よっか|yokka|tanggal 4|四日","ようか|youka|tanggal 8|八日"],["Semua berawalan い.","いす|isu|kursi|椅子","いぬ|inu|anjing|犬","いえ|ie|rumah|家","いけ|ike|kolam|池"]]);
+X=["きょうしつ|kyoushitsu|ruang kelas|教室", "おわります|owarimasu|selesai|終わります", "かえします|kaeshimasu|mengembalikan|返します", "みます|mimasu|melihat|見ます", "おかあさん|okaasan|ibu (orang lain)|お母さん", "ながい|nagai|panjang|長い", "にもつ|nimotsu|barang bawaan|荷物", "すてます|sutemasu|membuang|捨てます", "おととい|ototoi|kemarin lusa|一昨日", "まいにち|mainichi|setiap hari|毎日", "えいがかん|eigakan|bioskop|映画館", "きょうだい|kyoudai|saudara kandung|兄弟", "はこびます|hakobimasu|mengangkut|運びます", "おちます|ochimasu|jatuh|落ちます", "とめます|tomemasu|menghentikan / memarkir|止めます", "すずしい|suzushii|sejuk|涼しい", "くらい|kurai|gelap|暗い", "うれしい|ureshii|senang|嬉しい", "よこ|yoko|samping|横", "となり|tonari|sebelah|隣", "たまご|tamago|telur|卵", "おちゃ|ocha|teh|お茶", "みっか|mikka|tanggal 3|三日", "いちご|ichigo|stroberi|苺"];X.forEach((s,i)=>G[i].push(s));
+G.push(["Kegiatan sehari-hari. Hafalkan dengan bendanya.", "たべます|tabemasu|makan|食べます", "ねます|nemasu|tidur|寝ます", "はたらきます|hatarakimasu|bekerja|働きます", "あらいます|araimasu|mencuci|洗います", "ならいます|naraimasu|belajar (berguru)|習います"], ["Tempat yang sering dikunjungi.", "かいしゃ|kaisha|perusahaan|会社", "がっこう|gakkou|sekolah|学校", "だいがく|daigaku|universitas|大学", "ぎんこう|ginkou|bank|銀行", "えき|eki|stasiun|駅"], ["Alat transportasi.", "でんしゃ|densha|kereta listrik|電車", "じてんしゃ|jitensha|sepeda|自転車", "くるま|kuruma|mobil|車", "ちかてつ|chikatetsu|kereta bawah tanah|地下鉄", "ひこうき|hikouki|pesawat|飛行機"], ["Warna berakhiran い. あかい dan あおい mirip bunyinya.", "あかい|akai|merah|赤い", "あおい|aoi|biru|青い", "しろい|shiroi|putih|白い", "くろい|kuroi|hitam|黒い", "きいろい|kiiroi|kuning|黄色い"], ["Cara menghitung benda: ひとつ, ふたつ, dan seterusnya.", "ひとつ|hitotsu|satu (benda)|一つ", "ふたつ|futatsu|dua (benda)|二つ", "みっつ|mittsu|tiga (benda)|三つ", "よっつ|yottsu|empat (benda)|四つ", "いつつ|itsutsu|lima (benda)|五つ"], ["Nama hari: tiap hari diberi nama unsur alam.", "げつようび|getsuyoubi|Senin|月曜日", "かようび|kayoubi|Selasa|火曜日", "すいようび|suiyoubi|Rabu|水曜日", "もくようび|mokuyoubi|Kamis|木曜日", "きんようび|kinyoubi|Jumat|金曜日"], ["Kata tanya dasar.", "だれ|dare|siapa|誰", "どこ|doko|di mana|どこ", "なに|nani|apa|何", "いつ|itsu|kapan|いつ", "いくら|ikura|berapa harga|いくら"], ["こ dekat pembicara, そ dekat lawan bicara, あ jauh dari keduanya.", "これ|kore|ini (dekat saya)|これ", "それ|sore|itu (dekat lawan bicara)|それ", "あれ|are|itu (jauh)|あれ", "ここ|koko|di sini|ここ", "そこ|soko|di situ|そこ"], ["Cuaca dan alam.", "あめ|ame|hujan|雨", "ゆき|yuki|salju|雪", "かぜ|kaze|angin|風", "そら|sora|langit|空", "くも|kumo|awan|雲"], ["Bagian tubuh.", "あたま|atama|kepala|頭", "め|me|mata|目", "みみ|mimi|telinga|耳", "くち|kuchi|mulut|口", "て|te|tangan|手"], ["Nama pekerjaan.", "いしゃ|isha|dokter|医者", "かんごし|kangoshi|perawat|看護師", "せんせい|sensei|guru|先生", "かいしゃいん|kaishain|karyawan|会社員", "がくせい|gakusei|pelajar / mahasiswa|学生"], ["Sifat ukuran dan berat. Hafalkan berpasangan.", "おおきい|ookii|besar|大きい", "ちいさい|chiisai|kecil|小さい", "おもい|omoi|berat|重い", "かるい|karui|ringan|軽い", "はやい|hayai|cepat|速い"], ["Kata kerja gerak badan.", "あるきます|arukimasu|berjalan|歩きます", "はしります|hashirimasu|berlari|走ります", "およぎます|oyogimasu|berenang|泳ぎます", "あがります|agarimasu|naik|上がります", "のぼります|noborimasu|mendaki|登ります"], ["Bagian hari. ごぜん dan ごご dipakai di jam.", "ごぜん|gozen|AM (sebelum siang)|午前", "ごご|gogo|PM (setelah siang)|午後", "ひる|hiru|siang|昼", "よる|yoru|malam|夜", "あさ|asa|pagi|朝"], ["Perlengkapan belajar.", "ペン|pen|pulpen|ペン", "えんぴつ|enpitsu|pensil|鉛筆", "ノート|nooto|buku catatan|ノート", "けしゴム|keshigomu|penghapus|消しゴム", "じしょ|jisho|kamus|辞書"], ["Makanan dan minuman sehari-hari.", "ごはん|gohan|nasi / makanan|ご飯", "パン|pan|roti|パン", "ぎゅうにゅう|gyuunyuu|susu|牛乳", "コーヒー|koohii|kopi|コーヒー", "ジュース|juusu|jus|ジュース"],["あげます memberi, もらいます menerima. Arah pemberian berbeda.", "あげます|agemasu|memberi|あげます", "もらいます|moraimasu|menerima|もらいます", "つくります|tsukurimasu|membuat|作ります", "つかいます|tsukaimasu|memakai|使います", "うります|urimasu|menjual|売ります"], ["Perasaan dan kemampuan. Dipakai dengan が.", "すき|suki|suka|好き", "きらい|kirai|tidak suka|嫌い", "じょうず|jouzu|pandai|上手", "へた|heta|kurang pandai|下手", "げんき|genki|sehat / bersemangat|元気"], ["Rasa makanan.", "おいしい|oishii|enak|おいしい", "まずい|mazui|tidak enak|まずい", "からい|karai|pedas|辛い", "あまい|amai|manis|甘い", "すっぱい|suppai|asam|酸っぱい"], ["Tempat umum.", "こうえん|kouen|taman|公園", "みせ|mise|toko|店", "レストラン|resutoran|restoran|レストラン", "ホテル|hoteru|hotel|ホテル", "くうこう|kuukou|bandara|空港"], ["Musim dan waktu panjang.", "はる|haru|musim semi|春", "なつ|natsu|musim panas|夏", "あき|aki|musim gugur|秋", "ふゆ|fuyu|musim dingin|冬", "ことし|kotoshi|tahun ini|今年"], ["Keluarga sendiri memakai kata biasa, keluarga orang lain memakai お〜さん.", "ちち|chichi|ayah (sendiri)|父", "はは|haha|ibu (sendiri)|母", "おとうさん|otousan|ayah (orang lain)|お父さん", "こども|kodomo|anak|子ども", "かぞく|kazoku|keluarga|家族"], ["Isi rumah.", "へや|heya|kamar|部屋", "まど|mado|jendela|窓", "ドア|doa|pintu|ドア", "つくえ|tsukue|meja|机", "ベッド|beddo|tempat tidur|ベッド"], ["Barang bawaan sehari-hari.", "かばん|kaban|tas|かばん", "かさ|kasa|payung|傘", "とけい|tokei|jam|時計", "くつ|kutsu|sepatu|靴", "ぼうし|boushi|topi|帽子"], ["Kata waktu.", "じかん|jikan|waktu|時間", "ふん|fun|menit|分", "いま|ima|sekarang|今", "あとで|atode|nanti|あとで", "すぐ|sugu|segera|すぐ"], ["Kata keterangan jumlah dan frekuensi.", "とても|totemo|sangat|とても", "すこし|sukoshi|sedikit|少し", "たくさん|takusan|banyak|たくさん", "ぜんぜん|zenzen|sama sekali (tidak)|全然", "ときどき|tokidoki|kadang-kadang|時々"]);
 const W=G.flatMap((g,i)=>g.slice(1).map(s=>{const[k,r,a,j]=s.split("|");return{k,r,a,j,g:i}}));
-"美容院 病院 病気 郵便局 起きます 送ります 教えます 覚えます 借ります 貸します 買います 帰ります 聞きます 書きます 行きます 来ます 叔母さん お祖母さん 叔父さん お祖父さん 高い 低い 近い 遠い 切手 切符 葉書 封筒 座ります 吸います 住みます 休みます".split(" ").forEach((x,i)=>W[i].j=x);
 const $=id=>document.getElementById(id), Y=window.ytgame, YT=!!(Y&&Y.IN_PLAYABLES_ENV);
 let balik=false, S={m:{}}, ronde=[], n=0, hasil=[], beruntun=0, suara=true, ac, bisaSimpan=false;
 const acak=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const kuasai=()=>Object.values(S.m).filter(v=>v>=2).length;
 async function muat(){
-  try{const d=YT?await Y.game.loadData():localStorage.getItem("karuta");if(d)S=JSON.parse(d);bisaSimpan=true}catch(e){}
+  try{const d=YT?await Y.game.loadData():localStorage.getItem("karuta");if(d)S=JSON.parse(d);if(S.v!==2){S={m:{},t:0,v:2}}bisaSimpan=true}catch(e){}
 }
 function simpan(){
   if(!bisaSimpan)return;const d=JSON.stringify(S);
@@ -146,30 +147,36 @@ function tampil(buka){
   $("kanji").textContent=tutup?"？":q.j;$("romaji").textContent=tutup?"？":q.r;
   $("dengar").hidden=tutup||!window.speechSynthesis;
 }
-const STAGE=W.length/12;let stage=0;
+const STAGE=W.length/25;let stage=0,lemah=false;
+const hafal=i=>W.filter(w=>Math.floor(w.g/5)===i&&(S.m[w.k]||0)>=2).length;
+function info(){$("info").textContent=lemah?`Latihan kata lemah\nBeruntun: ${beruntun}`:`Hafal stage ${stage+1}\n${hafal(stage)} dari 25\nBeruntun: ${beruntun}`}
 function mulai(){
-  ronde=acak(W.filter(w=>Math.floor(w.g/3)===stage));n=0;hasil=[];beruntun=0;soal();
+  lemah=false;
+  ronde=acak(W.filter(w=>Math.floor(w.g/5)===stage));n=0;hasil=[];beruntun=0;soal();
 }
 function lembar(html){const j=$("jelas");j.innerHTML=html;j.className="buka";j.scrollTop=0}
 function pelajari(i){
   stage=i;$("awal").hidden=true;mulai();
-  lembar(`<h2>Stage ${i+1}: hafalkan dulu</h2><div class="daftar">${W.filter(w=>Math.floor(w.g/3)===i).map(w=>`<div><b lang="ja">${w.k}</b>${w.r}<br>${w.a}</div>`).join("")}</div><button class="aksi" id="uji">Sudah hafal, mulai ujian</button>`);
+  lembar(`<h2>Stage ${i+1}: hafalkan dulu</h2><div class="daftar">${W.filter(w=>Math.floor(w.g/5)===i).map(w=>`<div><b lang="ja">${w.k}</b>${w.r}<br>${w.a}</div>`).join("")}</div><button class="aksi" id="uji">Sudah hafal, mulai ujian</button>`);
   $("uji").onclick=soal;
 }
 function peta(){
   $("jelas").className="";$("awal").hidden=false;
   const buka=S.t||0,p=$("peta");p.innerHTML="";
   for(let i=0;i<STAGE;i++){
-    const b=document.createElement("button");b.textContent=`Stage ${i+1}\n${i<buka?"⭐":i>buka?"🔒":"▶"}`;b.disabled=i>buka;b.onclick=()=>pelajari(i);p.append(b);
+    const b=document.createElement("button");b.textContent=i>buka?`Stage ${i+1}\n🔒`:`Stage ${i+1} ${i<buka?"⭐".repeat((S.b&&S.b[i])||1):"▶"}\n${hafal(i)}/25 hafal`;b.disabled=i>buka;b.onclick=()=>pelajari(i);p.append(b);
   }
+  const lm=W.filter(w=>Math.floor(w.g/5)<=buka&&(S.m[w.k]||0)<0),t=$("lemah");
+  t.hidden=!lm.length;t.textContent=`Latihan ${Math.min(15,lm.length)} kata yang masih salah (${lm.length})`;
+  t.onclick=()=>{ronde=acak(lm).slice(0,15);n=0;hasil=[];beruntun=0;lemah=true;$("awal").hidden=true;soal()};
 }
 function soal(){
   const q=ronde[n];$("jelas").className="";
   $("jejak").innerHTML=ronde.map((_,i)=>`<i class="${hasil[i]===true?"b":hasil[i]===false?"s":""}"></i>`).join("");
-  $("info").textContent=`Sudah hafal\n${kuasai()} dari ${W.length}\nBeruntun: ${beruntun}`;$("gelembung").textContent="どれかな？";
+  info();$("gelembung").textContent="どれかな？";
   tampil(false);
   $("tori").innerHTML="";
-  acak(W.filter(w=>w.g===q.g)).forEach((w,i)=>{
+  acak([q,...acak(W.filter(w=>w.g===q.g&&w!==q)).slice(0,3)]).forEach((w,i)=>{
     const b=document.createElement("button");b.className="kartu";b.textContent=balik?w.k:w.a;if(balik)b.lang="ja";b.w=w; b.onclick=()=>jawab(b);$("tori").append(b);
   });
 }
@@ -177,7 +184,7 @@ function jawab(btn){
   const q=ronde[n],ok=btn.w===q,semua=[...$("tori").children];
   semua.forEach(b=>{b.disabled=true;if(b.w===q)b.classList.add("benar")});
   if(!ok)btn.classList.add("salah");
-  hasil[n]=ok;beruntun=ok?beruntun+1:0;S.m[q.k]=ok?Math.max(S.m[q.k]||0,0)+1:-1;bunyi(ok);simpan();tampil(true);$("info").textContent=`Sudah hafal\n${kuasai()} dari ${W.length}\nBeruntun: ${beruntun}`;$("gelembung").textContent=ok?"やった！":"おしい！";
+  hasil[n]=ok;beruntun=ok?beruntun+1:0;S.m[q.k]=ok?Math.max(S.m[q.k]||0,0)+1:-1;bunyi(ok);simpan();tampil(true);info();$("gelembung").textContent=ok?"やった！":"おしい！";
   const lain=ok?acak(semua.map(b=>b.w).filter(w=>w!==q))[0]:btn.w;
   setTimeout(()=>{
     const k=(w,l)=>`<div><small>${l}</small><b lang="ja">${w.k}</b>${w.r}<br><strong>${w.a}</strong></div>`;
@@ -190,11 +197,13 @@ function jawab(btn){
 }
 function lanjut(){
   if(++n<ronde.length)return soal();
+  if(lemah){lemah=false;const b=hasil.filter(Boolean).length;simpan();lembar(`<h2>Latihan selesai</h2><p>Benar ${b} dari ${ronde.length}. Kata yang benar dua kali beruntun dihitung hafal.</p><button class="aksi" id="ganti">Kembali ke peta</button>`);$("ganti").onclick=peta;return}
   const skor=hasil.filter(Boolean).length,target=Math.ceil(ronde.length*.8),lulus=skor>=target,ada=stage+1<STAGE;
-  if(lulus){S.t=Math.max(S.t||0,stage+1);simpan()}
+  const bint=skor===ronde.length?3:skor>=ronde.length-2?2:1;
+  if(lulus){S.t=Math.max(S.t||0,stage+1);S.b=S.b||{};S.b[stage]=Math.max(S.b[stage]||0,bint);simpan()}
   if(YT)Y.engagement.sendScore({value:kuasai()}).catch(()=>{});
   const salah=ronde.filter((_,i)=>!hasil[i]).map(w=>`<li><b lang="ja">${w.k}</b> (${w.r}): ${w.a}</li>`).join("");
-  lembar(`<h2>${lulus?(ada?`Lulus stage ${stage+1}!`:"Semua stage selesai!"):"Belum lulus"}</h2><p>Benar ${skor} dari ${ronde.length} (${Math.round(skor/ronde.length*100)}%). Syarat lulus ${target} benar.</p>${salah?`<ul>${salah}</ul>`:""}<button class="aksi" id="terus">${lulus&&ada?`Lanjut ke stage ${stage+2}`:"Ulangi stage ini"}</button><button class="aksi" id="ganti">Pilih stage</button>`);
+  lembar(`<h2>${lulus?(ada?`Lulus stage ${stage+1}!`:"Semua stage selesai!"):"Belum lulus"} ${lulus?"⭐".repeat(bint):""}</h2><p>Benar ${skor} dari ${ronde.length} (${Math.round(skor/ronde.length*100)}%). Syarat lulus ${target} benar. ⭐⭐⭐ jika sempurna, ⭐⭐ jika salah paling banyak 2.</p>${salah?`<ul>${salah}</ul>`:""}<button class="aksi" id="terus">${lulus&&ada?`Lanjut ke stage ${stage+2}`:"Ulangi stage ini"}</button><button class="aksi" id="ganti">Pilih stage</button>`);
   $("terus").onclick=()=>pelajari(lulus&&ada?stage+1:stage);$("ganti").onclick=peta;
 }
 addEventListener("keydown",e=>{if(!$("awal").hidden||$("jelas").className)return;const b=$("tori").children[e.key-1];if(b&&!b.disabled)b.click()});
